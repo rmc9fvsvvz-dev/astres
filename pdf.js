@@ -29,6 +29,9 @@ async function rapportPDF(T, po, k0, say) {
   if (g.hi) note_('L’heure de naissance est inconnue. Les maisons, l’Ascendant et les dates exactes des périodes védiques ne peuvent pas être fiables : ce rapport les laisse de côté ou les donne à titre indicatif.');
   if (po) { h1('Ton portrait'); po.forEach(s => { h2(s.t); p(s.x); }); p('Portrait écrit par Claude à partir de ta carte.', { s: 9.5, c: MUT }); }
   const avis = k => { h1('Conseils pour toi'); conseils(T, k).forEach(([a, b]) => { h2(a); p(b); }); };
+  const affi = () => { const cl = Object.entries(AFF).filter(([, a]) => age(T) >= (a.min || 0)); if (!W0 && age(T) < 18) return; h1('Tes affinités'); p('Les signes qui s’accordent le mieux avec ta carte, selon la tradition. Ne choisis et n’écarte personne à cause de son signe.');
+    if (W0) cl.forEach(([k, a]) => { const r = affinites(T, k); h2(a.n, 46); r.l.slice(0, 3).forEach(x => { p(SG[x.s][0] + ', ' + x.n + ' sur 100.', { f: 'gras', s: 10.5, g: .4 }); p(apport(k, x.s) + ' ' + MAJ(x.p.slice(0, 2).join(', et ')) + '.', { s: 10.5, g: 1.8 }); }); p(`Combinaison la plus fluide : Soleil en ${SG[r.l[0].s][0]}, Lune en ${SG[r.lu[0].s][0]}.`, { s: 10.5, c: MUT }); });
+    else { p('Pour le couple, l’astrologie védique compare surtout les Lunes, sur 36 points. À partir de 18, c’est vu comme un bon départ.'); tab(['Signe lunaire', 'Accord moyen'], affinites(T, 'cou').v.map(x => [SG[x.s][0], Math.round(x.n) + ' sur 36']), [70, 60]); } };
   say('La carte…');
   if (W0) {
   h1('Carte classique (tropicale)'); await img(roue(T), 116); tab(['Planète', 'Position', 'Maison', 'Sens'], [...CORPS, 'Noeud'].map(b => [nom(b), `${SG[T.W[b].s][0]} ${dg(T.W[b].x)}${T.W[b].r ? ' (r)' : ''}`, T.W[b].m ? String(T.W[b].m) : 'inconnue', MAJ(PL[b][2])]), [30, 52, 22, 66]);
@@ -36,7 +39,7 @@ async function rapportPDF(T, po, k0, say) {
   h1('Tes planètes, une par une'); [...CORPS, 'Noeud'].forEach(b => { h2(`${nom(b)} en ${SG[T.W[b].s][0]}${T.W[b].m ? `, maison ${T.W[b].m}` : ''}`); p(txW(T, b)); });
   if (T.H) { h1('Tes douze maisons'); tab(['Maison', 'Signe', 'Domaine', 'Comment tu le vis'], T.H.H.map((h, i) => [String(i + 1), SG[sg(h)][0], MAJ(MA[i][0]), MAJ(SG[sg(h)][6])]), [18, 28, 64, 60]); h1(age(T) < 18 ? 'Argent, foyer, travail, liens' : 'Argent, foyer, travail, amour'); domaines(T).forEach(d => { h2(d.t, 34); p(d.w); }); }
   h1('Les liens entre tes planètes'); p('Un aspect relie deux planètes. Plus l’écart est petit, plus le lien est fort.'); tab(['Lien', 'Aspect', 'Écart', 'Lecture'], T.asp.slice(0, 18).map(a => [`${nom(a.a)}, ${nom(a.b)}`, a.n, a.o.toFixed(1).replace('.', ',') + '°', txA(a)]), [46, 26, 16, 82]);
-  avis('w');
+  affi(); avis('w');
   } else {
   h1('Carte védique (sidérale)'); p('La carte védique suit les étoiles réelles, avec un décalage de ' + dg(T.o) + ' (ayanamsa de Lahiri). Les signes y restent à la même place ; la case « Lagna » est ton Ascendant.'); await img(carre(T), 112); tab(['Planète', 'Signe', 'Maison', 'Étoile lunaire', 'Force'], V9.map(b => [nomV(b), `${SG[T.S[b].s][0]} ${dg(T.S[b].x)}${T.S[b].r ? ' (r)' : ''}`, T.H ? String(T.S[b].m) : '-', `${NK[T.S[b].n.i][0]}, pada ${T.S[b].n.pada}`, dig(b, T.S[b].s).split(' :')[0]]), [26, 46, 18, 50, 30]);
   h1('Tes planètes en védique'); V9.forEach(b => { h2(`${nomV(b)} en ${SG[T.S[b].s][0]}${T.H ? `, maison ${T.S[b].m}` : ''}`); p(txV(T, b)); }); const k = T.S.Moon.n; h2('Ton étoile de naissance : ' + NK[k.i][0]); p(`C’est l’étoile où se trouvait la Lune. Symbole : ${NK[k.i][1]}. Qualités : ${NK[k.i][3]}. Elle est de nature ${NAT[NK[k.i][4]].split(' :')[0]}, et ouvre tes grandes périodes avec ${nomV(NK[k.i][2])}.`);
@@ -46,7 +49,7 @@ async function rapportPDF(T, po, k0, say) {
   h1('Tes grandes périodes de vie'); p('En védique, chaque planète gouverne une période de la vie. Les dates viennent de la position exacte de la Lune à la naissance.'); tab(['Période', 'Du', 'Au', 'Thème'], T.da.filter(x => x.a < T.ms + 95 * AN).map(x => [nomV(x.b), dt(Math.max(x.a, T.ms)), dt(x.z), MAJ(DA[x.b][1])]), [22, 34, 34, 80]);
   const A0 = dashaA(T, Date.now()); h2(`En ce moment : ${nomV(A0.m.b)}, puis ${nomV(A0.s.b)}`, 50); p(txDa(T, A0.m.b)); p(`Sous-période de ${nomV(A0.s.b)}, jusqu’en ${dt(A0.s.z)}. ${txDa(T, A0.s.b)}`); const su = T.da.flatMap(m => m.sub.map(s => ({ m: m.b, ...s }))).filter(s => s.z > Date.now() && s.a < Date.now() + 8 * AN); tab(['Sous-période', 'Du', 'Au'], su.map(s => [`${nomV(s.m)}, ${nomV(s.b)}`, dt(s.a), dt(s.z)]), [60, 55, 55]);
   h1('Prédictions par thème'); note_('Ces prédictions suivent des règles anciennes. Aucune étude sérieuse ne montre qu’elles se réalisent. Ne change pas un projet de couple, d’enfant, d’achat ou de santé à cause d’une date.'); predictions(T).forEach(q => { h2(q.n, 46); p(q.d); q.f.forEach(f => { p(MAJ(moisA(f)) + '.', { f: 'gras', s: 10.5, g: .6 }); p(f.w[0], { s: 10.5, c: MUT, g: 1.6 }); }); p('Conseil : ' + q.c, { s: 10.5 }); });
-  avis('v');
+  affi(); avis('v');
   }
   { const C = cyTx(cycles(T)).filter(t => t.startsWith('Sade') !== W0); if (C.length) { h1('Tes grands cycles'); C.forEach(t => p(t)); } }
   say('Les douze prochains mois…');

@@ -21,6 +21,8 @@ const pq = t => PQ.find(x => x[0].test(t))?.[1] || '';
 // raisons qui reviennent le plus dans une période
 function raisons(f, L, n, c = 3, S) { const m = {}; L.filter(x => x.d >= f.a && x.d <= f.z).forEach(x => [...(S === 'v' ? [] : x.lw), ...(S === 'w' ? [] : x.lv)].forEach(([p, t]) => { if (n ? p > 0 : p < 0) { const k = t.replace(/Étoile lunaire [^,]+, [^:]+/, 'Étoile lunaire du jour ').replace(/Jour lunaire \d+/, 'Jour lunaire').replace(/\(tara \d\) /, '').replace(/^Jour de \S+,/, 'Jour de la semaine'); const q = m[k] ||= { k, t, p: 0, n: 0 }; q.p += Math.abs(p); q.n++; } })); return Object.values(m).sort((a, b) => b.p - a.p).slice(0, c).map(q => ({ t: f.n > 2 ? q.k.replace('Étoile lunaire du jour : ', 'Étoile lunaire ') : q.t, e: pq(q.t) })); }
 const FAIRE = {
+  cha: ['Bon moment pour oser : propose, postule, rencontre, dis oui à une occasion.', 'Ne force rien. Prépare tes idées et reste proche des personnes qui te soutiennent.'],
+  pro: ['Bon moment pour demander une augmentation, vendre, lancer une idée ou mettre de l’argent de côté.', 'Garde ton budget simple, limite les dépenses et reporte ce qui peut attendre.'],
   inv: ['Bon moment pour ouvrir un contrat déjà comparé, ou commencer un versement régulier.', 'Sers-t’en pour comparer les frais et faire tes calculs. Rien ne presse.'],
   mai: ['Bon moment pour visiter, faire une offre ou déposer un dossier de prêt.', 'Sers-t’en pour lire les diagnostics, refaire ton budget et poser des questions.'],
   ach: ['Bon moment pour acheter ce que tu as choisi à tête reposée.', 'Note ton envie et laisse passer une semaine. Garde les tickets si tu dois acheter.'],
@@ -50,9 +52,10 @@ function conseils(T, k) {
 const age = T => Math.floor((Date.now() - T.ms) / AN);
 // ---- prédictions : périodes où la tradition voit un thème s'activer ----
 const TH = {
+  chance: { i: '🍀', n: 'Chance et occasions', h: [9, 5], k: ['Jupiter', 'Venus'], w: [5, 11] },
   couple: { i: '💍', n: 'Couple et mariage', h: [7], k: ['Venus', 'Jupiter'], w: [7, 5], min: 18 }, enfants: { i: '👶🏾', n: 'Enfants', h: [5], k: ['Jupiter'], w: [5], min: 18, max: 50 },
   maison: { i: '🏡', n: 'Maison et immobilier', h: [4], k: ['Mars', 'Venus'], w: [4] }, travail: { i: '💼', n: 'Travail et carrière', h: [10], k: ['Sun', 'Saturn', 'Mercury'], w: [10, 6] },
-  argent: { i: '💰', n: 'Argent et épargne', h: [2, 11], k: ['Jupiter'], w: [2, 8] }, voyages: { i: '✈️', n: 'Voyages et étranger', h: [9, 12], k: ['Noeud', 'Moon'], w: [9] },
+  argent: { i: '💰', n: 'Prospérité financière', h: [2, 11], k: ['Jupiter'], w: [2, 8] }, voyages: { i: '✈️', n: 'Voyages et étranger', h: [9, 12], k: ['Noeud', 'Moon'], w: [9] },
   etudes: { i: '🎓', n: 'Études et examens', h: [5, 9], k: ['Mercury', 'Jupiter'], w: [3, 9] }, projets: { i: '🚀', n: 'Projets et amitiés', h: [11, 3], k: ['Mercury', 'Jupiter'], w: [11] }
 };
 const ASV = { Jupiter: [0, 4, 6, 8], Saturn: [0, 2, 6, 9] };
@@ -88,6 +91,7 @@ function predictions(T) {
     else if (k === 'enfants') { const e = enfants(T); d = `Selon la lecture traditionnelle : ${e.n}, ${e.g}.`; c = 'Prends ces mots comme un jeu. À chaque naissance, c’est environ une chance sur deux, et aucune carte ne dit si une personne aura des enfants.'; }
     else if (k === 'maison') { d = `La carte évoque ${LOG[s[1]]}. ${artV(m)} gouverne ce thème${T.H ? `, depuis ta maison ${T.S[m].m} (${MA[T.S[m].m - 1][0]})` : ''}.`; c = CDO[4][s[1]] + ' Le bon moment dépend surtout de ton apport, de ton taux et de tes revenus.'; }
     else if (k === 'travail') { d = `Domaines cités par la tradition : ${MET[m]}.${x.oc.filter(b => MET[b] && b !== m).length ? ` Avec aussi : ${MET[x.oc.find(b => MET[b] && b !== m)]}.` : ''}`; c = CDO[10][s[1]]; }
+    else if (k === 'chance') { d = `Pour la tradition, ta chance passe par le signe ${/^[AEIOU]/.test(s[0]) ? 'd’' : 'de '}${s[0]} : elle vient quand tu avances ${s[6]}. ${artV(m)} la gouverne${T.H ? `, depuis ta maison ${T.S[m].m} (${MA[T.S[m].m - 1][0]})` : ''}.`; c = 'Utilise ces périodes pour proposer, rencontrer et essayer. Elles ne changent rien aux jeux d’argent : le hasard reste le hasard.'; }
     else if (k === 'argent') { d = `Ton argent vient ${T.H ? `surtout par ${MA[T.S[m].m - 1][0]}` : 'par étapes'}. ${artV(m)} en ${SG[T.S[m].s][0]} invite à gérer ${SG[T.S[m].s][6]}.`; c = CDO[2][s[1]] + ' Ces périodes ne garantissent aucun gain.'; }
     else if (k === 'voyages') { d = `Ce thème passe par le signe ${/^[AEIOU]/.test(s[0]) ? 'd’' : 'de '}${s[0]} : tu voyages ${s[6]}.`; c = 'Réserve tôt ce qui te tient à cœur, et garde de la souplesse pour le reste.'; }
     else if (k === 'etudes') { d = `Tu apprends ${SG[T.W.Mercury.s][6]}. Ta force : ${SG[T.W.Mercury.s][7]}.`; c = 'Un peu chaque jour vaut mieux qu’une longue séance. Utilise ces périodes pour t’inscrire à un examen.'; }
@@ -111,3 +115,26 @@ function synastrie(X, Y, am) {
   const K0 = kutas(X, Y), w = Math.round(Z.reduce((a, z) => a + z.s, 0) / Z.length); return { Z, L: L.filter((x, i) => L.findIndex(y => y.c === x.c && y.d === x.d && y.n === x.n) === i).sort((a, b) => Math.abs(b.v) - Math.abs(a.v)), K: K0, w, v: Math.round(100 * K0.t / 36) };
 }
 const SYT = { emo: ['Vos émotions se répondent vite. Gardez des moments calmes à deux.', 'Vous ressentez les choses autrement. Demandez « de quoi as-tu besoin ? » avant de proposer une solution.'], att: ['L’attirance est bien soulignée. Nourrissez-la avec de la nouveauté.', 'Le désir demande du temps et des mots. Dites ce qui vous plaît.'], par: ['Vous parlez facilement. Évitez seulement de tout analyser.', 'Les malentendus sont possibles : reformulez, et réglez les sujets importants en face.'], dur: ['Le lien a de quoi tenir. Fixez un projet commun à un an.', 'L’engagement peut peser par moments. Avancez par étapes claires.'], jeu: ['Vous vous donnez de l’élan. Planifiez vite une sortie.', 'Vos joies sont différentes : gardez chacun un loisir, et trouvez-en un à deux.'] };
+// ---- affinités : quels signes s'accordent avec ta carte, selon le sujet ----
+// r : points de ta carte et leur poids ; h : maison du sujet ; lu : points comparés à la Lune de l'autre personne
+const AFF = {
+  cou: { i: '💍', n: 'Couple', q: 'pour la vie à deux', h: 7, hn: 'ta maison du couple', r: { Venus: 1.5, Moon: 1.3, Sun: 1, Mars: .8 }, lu: { Moon: 1.3, Sun: 1.2, Venus: 1 }, min: 18 },
+  tra: { i: '💼', n: 'Travail', q: 'pour s’associer', h: 10, hn: 'ta maison du travail', r: { Mercury: 1.4, Saturn: 1.2, Sun: 1, Mars: .7 }, lu: { Mercury: 1.2, Saturn: 1, Moon: .7 } },
+  ami: { i: '🤝', n: 'Amitié', q: 'pour l’amitié', h: 11, hn: 'ta maison des amitiés', r: { Moon: 1.2, Mercury: 1.2, Jupiter: 1, Sun: .8 }, lu: { Moon: 1.3, Jupiter: 1, Mercury: .8 } }
+};
+const APP = {
+  tra: ['lance les projets et décide vite', 'gère l’argent avec sérieux et tient la durée', 'vend, écrit et trouve des contacts', 'prend soin de l’équipe et des clients', 'porte l’image du projet et motive', 'organise, vérifie et améliore', 'négocie et arrondit les angles', 'cherche, analyse et garde la tête froide en crise', 'voit grand et ouvre de nouveaux marchés', 'planifie et tient les objectifs', 'innove et trouve des solutions neuves', 'imagine, crée et sent les besoins des gens'],
+  ami: ['te pousse à sortir et à essayer', 'reste là dans la durée', 'te fait rire et te tient au courant de tout', 'écoute et réconforte', 'met de la joie et de la chaleur', 'aide concrètement quand ça compte', 'apaise et met tout le monde à l’aise', 'garde tes secrets et dit la vérité', 't’emmène voir ailleurs', 'donne des conseils solides', 'respecte ta liberté et tes idées', 'comprend sans que tu expliques']
+};
+// écart entre deux signes, de 0 à 6 : valeur et mot simple
+const ECS = [[.8, 'même signe que'], [0, ''], [.8, 'stimule'], [-.7, 'peut heurter'], [1, 'même énergie que'], [-.3, 'demande des réglages avec'], [.45, 'complète']];
+const POS = { Sun: 'ton Soleil', Moon: 'ta Lune', Mercury: 'ton Mercure', Venus: 'ta Vénus', Mars: 'ton Mars', Jupiter: 'ton Jupiter', Saturn: 'ton Saturne' };
+function affinites(T, k) {
+  const a = AFF[k], ecs = (x, y) => { const d = (x - y + 12) % 12; return Math.min(d, 12 - d); }, hs = T.H ? sg(T.H.H[a.h - 1]) : null;
+  const calc = (s, r, m) => { const l = Object.entries(r).map(([b, p]) => { const [v, t] = ECS[ecs(s, T.W[b].s)]; return { v: v * p, t: t && `${t} ${POS[b]} en ${SG[T.W[b].s][0]}` }; }); let P = Object.values(r).reduce((x, y) => x + y, 0); if (m && hs != null) { const [v, t] = ECS[ecs(s, hs)]; l.push({ v: v * 1.2, t: s === hs ? `c’est le signe de ${a.hn}` : t && `${t} ${a.hn}` }); P += 1.2; } return { s, n: Math.round(50 + 45 * l.reduce((x, y) => x + y.v, 0) / P), p: l.filter(x => x.v > 0).sort((x, y) => y.v - x.v).map(x => x.t), c: l.filter(x => x.v < 0).sort((x, y) => x.v - y.v).map(x => x.t) }; };
+  const tri = (r, m) => Array.from({ length: 12 }, (_, s) => calc(s, r, m)).sort((x, y) => y.n - x.n);
+  // védique, pour le couple : moyenne des accords sur les neuf parts de chaque signe lunaire
+  const v = k !== 'cou' ? null : Array.from({ length: 12 }, (_, s) => ({ s, n: Array.from({ length: 9 }, (_, i) => kutas(T, { S: { Moon: { s, n: { i: Math.floor((s * 9 + i) / 4) } } } }).t).reduce((x, y) => x + y, 0) / 9 })).sort((x, y) => y.n - x.n);
+  return { l: tri(a.r, 1), lu: tri(a.lu), v };
+}
+const apport = (k, s) => k === 'cou' ? `Une personne ${CONJ[s]}.` : `Cette personne ${APP[k][s]}.`;

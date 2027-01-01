@@ -63,6 +63,8 @@ const AS = [['conjonction', 0, 8, 0], ['sextile', 60, 4, 1], ['carré', 90, 6, -
 const AST = { conjonction: 'se mêlent et se renforcent', sextile: 's’entraident quand tu fais le premier pas', carré: 'se frottent : la tension pousse à agir', trigone: 'coulent ensemble, avec naturel', opposition: 'se font face : il faut trouver l’équilibre' };
 // Sujets : w maisons occidentales, p points sensibles, v maisons védiques, k planètes significatrices, j jours favorables, x jours défavorables, n étoiles favorables, l signes lunaires favorables
 const SJ = {
+  cha: { n: 'Chance', i: '🍀', w: [5, 9, 11], p: ['Jupiter', 'Sun'], v: [5, 9, 11], k: ['Jupiter', 'Venus'], j: [0, 4, 5], x: [6], a: 'LFT', l: [3, 8, 11] },
+  pro: { n: 'Prospérité', i: '💰', w: [2, 11, 8], p: ['Venus', 'Jupiter', 'MC'], v: [2, 9, 11], k: ['Jupiter', 'Venus'], j: [3, 4, 5], x: [2, 6], a: 'FL', l: [1, 3, 11] },
   inv: { n: 'Investir', i: '📈', w: [2, 8], p: ['Jupiter', 'Venus'], v: [2, 5, 9, 11], k: ['Jupiter', 'Mercury'], j: [1, 3, 4, 5], x: [2, 6], a: 'FL', l: [1, 5, 9] },
   mai: { n: 'Maison', i: '🏡', w: [4], p: ['Moon', 'Saturn'], v: [4, 11], k: ['Mars', 'Venus'], j: [1, 3, 4, 5], x: [0, 2], a: 'FT', l: [1, 3, 4] },
   ach: { n: 'Gros achat', i: '🛋️', w: [2], p: ['Venus', 'Jupiter'], v: [2, 11], k: ['Venus'], j: [1, 3, 4, 5], x: [2], a: 'LTF', l: [1, 6, 11] },

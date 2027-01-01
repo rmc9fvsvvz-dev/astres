@@ -64,13 +64,13 @@ const jours = (a, b) => Math.round((day(b) - day(a)) / 864e5);
 const TRW = { Jupiter: [3, 2, 2, -.5], Venus: [2, 1.2, 1.2, 0], Sun: [2, .5, .6, -.5], Mercury: [2, .4, .5, -.3], Mars: [2, -.3, .5, -1.1], Saturn: [3, -.9, 1.1, -1.6], Uranus: [2, -.5, .5, -1.1], Neptune: [2, -.5, .3, -1.1] };
 const MSW = { Jupiter: 2, Venus: 1.3, Sun: .6, Mercury: .3, Mars: -.5, Saturn: -1, Uranus: -.6 };
 function note(T, k, d, E) {
-  const s = SJ[k], c = pos(d), w = [], v = [], P = panchang(d), D = dashaA(T, +c.t.date), arg = 'inv mai ach sig'.includes(k);
+  const s = SJ[k], c = pos(d), w = [], v = [], P = panchang(d), D = dashaA(T, +c.t.date), arg = 'pro inv mai ach sig'.includes(k);
   // occidentale
   if (T.H) for (const b in MSW) { const m = mais(T.H.H, c[b]); if (s.w.includes(m)) { let p = MSW[b]; if (b === 'Mars' && (k === 'ene' || k === 'tra')) p = .8; w.push([p, `${nom(b)} traverse ta maison ${m} (${MA[m - 1][0]})`]); } }
   const cible = s.p.filter(x => T.H || (x !== 'ASC' && x !== 'MC')); if (T.H) { const r = SG[sg(T.H.H[s.w[0] - 1])][3]; if (!cible.includes(r)) cible.push(r); }
   cible.forEach(q => { for (const b in TRW) { const [o, cj, dx, du] = TRW[b], e = Math.abs(ec(c[b], T.X(q))); AS.forEach(a => { const f = Math.abs(e - a[1]); if (f > o) return; const p = (a[3] > 0 ? dx : a[3] < 0 ? du : cj) * (1 - f / o * .6); if (Math.abs(p) > .15) w.push([p, `${nom(b)} en ${a[0]} à ${/^[AM]/.test(q) && q.length === 3 || q === 'MC' ? (q === 'ASC' ? 'ton Ascendant' : 'ton Milieu du ciel') : `${q === 'Moon' || q === 'Venus' ? 'ta' : 'ton'} ${nom(q)} de naissance`}`]); }); } });
-  if (retro('Mercury', d)) { const p = { sig: -2.4, ach: -1.9, voy: -1.6, inv: -1.2, mai: -1.2, tra: -.7 }[k]; if (p) w.push([p, 'Mercure est rétrograde : on relit, on ne se presse pas']); }
-  if (retro('Venus', d)) { const p = { amo: -2, ach: -1.8, inv: -1.3, mai: -1 }[k]; if (p) w.push([p, 'Vénus est rétrograde : prudence avec l’argent et les coups de cœur']); }
+  if (retro('Mercury', d)) { const p = { cha: -.4, pro: -1.2, sig: -2.4, ach: -1.9, voy: -1.6, inv: -1.2, mai: -1.2, tra: -.7 }[k]; if (p) w.push([p, 'Mercure est rétrograde : on relit, on ne se presse pas']); }
+  if (retro('Venus', d)) { const p = { cha: -.6, pro: -1.6, amo: -2, ach: -1.8, inv: -1.3, mai: -1 }[k]; if (p) w.push([p, 'Vénus est rétrograde : prudence avec l’argent et les coups de cœur']); }
   if (retro('Mars', d)) { const p = { ene: -1.5, tra: -1, mai: -.6, sig: -.4 }[k]; if (p) w.push([p, 'Mars est rétrograde : l’élan manque']); }
   w.push(P.ph < 180 ? [.5, 'La Lune croît : bon pour commencer'] : [arg ? -.3 : -.1, 'La Lune décroît : bon pour terminer']);
   if (s.l.includes(sg(c.Moon))) w.push([.9, `La Lune est en ${SG[sg(c.Moon)][0]}, signe favorable pour ce sujet`]);
