@@ -181,7 +181,7 @@ function lieuxV() {
   if (!T.H) return '<div class="pan empty"><p class="e">🌍</p><h3>Il faut ton heure de naissance</h3><p class="mut">Ces lignes bougent d’environ 1 600 km par heure. Sans heure, le résultat n’aurait pas de sens.</p><button class="b" data-act="modif">Ajouter mon heure</button></div>';
   const ks = Object.keys(LTH).filter(k => age(T) >= (LTH[k].min || 0)); if (!ks.includes(lth)) lth = ks[0];
   const h = LTH[lth], top = lieux(T, lth).filter(x => lzo === 'M' || x.p.z === 'E').slice(0, 5), net = top.filter(x => x.s >= .3), I = ici(), la = pres(T, lth, I.lat, I.lng).filter(x => x.s >= .2).slice(0, 2), pl = [...new Set(Object.keys(h.p).map(c => c.split(' ')[0]))];
-  const dit = (x, v) => `À ta naissance, ${lun(x.b).replace(/^L(?=[ea] )/, 'l')} ${LAN[x.an]} ${lkm(x.km)} de ${v}.`;
+  const dit = (x, v) => `À ta naissance, ${lun(x.b).replace(/^L(?=[ea] )/, 'l')} ${LAN[x.an]} ${lkm(x.km)} ${/^Le /.test(v) ? 'du ' + v.slice(3) : /^[AEIOUÉÈÎÔ]/i.test(v) ? 'd’' + v : 'de ' + v}.`;
   return `<p class="mut">À ta naissance, chaque astre se levait ou culminait au-dessus d’un endroit précis de la Terre. La tradition dit que près de ces lignes, tu vis plus fort ce que l’astre représente. On appelle ça l’astrocartographie.</p>
 <div class="chips">${ks.map(k => `<button data-act="lth" data-k="${k}" aria-pressed="${k === lth}">${LTH[k].i} ${LTH[k].n}</button>`).join('')}</div>
 <div class="seg">${[['M', '🌍 Le monde'], ['E', '🇪🇺 En Europe']].map(([k, t]) => `<button data-act="lzo" data-k="${k}" aria-pressed="${k === lzo}">${t}</button>`).join('')}</div>
