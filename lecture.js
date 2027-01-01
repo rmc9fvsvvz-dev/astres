@@ -1,0 +1,20 @@
+// Phrases tirées du thème, communes à l'écran et au PDF
+const EX = { Sun: 0, Moon: 1, Mars: 9, Mercury: 5, Jupiter: 3, Venus: 11, Saturn: 6 }, MAJ = s => s[0].toUpperCase() + s.slice(1);
+const dig = (b, s) => EX[b] == null ? '' : EX[b] === s ? 'En exaltation : sa force s’exprime facilement.' : (EX[b] + 6) % 12 === s ? 'En chute : sa force demande plus de temps et de maturité.' : MAIT(s) === b ? 'Dans son propre signe : il est chez lui et solide.' : '';
+const LE = b => ({ Sun: 'Le Soleil', Moon: 'La Lune', Noeud: 'Le Nœud Nord', ASC: 'L’Ascendant', MC: 'Le Milieu du ciel' })[b] || nom(b);
+const txW = (T, b) => { const p = T.W[b], s = SG[p.s]; return `${PL[b][3]} ${s[6]}.${p.m ? ` En maison ${p.m}, cela touche ${MA[p.m - 1][1]}.` : ''}${'Uranus Neptune Pluto Noeud'.includes(b) ? '' : ` Ta force ici : ${s[7]}. Ton défi : ${s[8]}.`}${p.r ? ' Rétrograde à la naissance : cette énergie se vit d’abord à l’intérieur.' : ''}`; };
+const txV = (T, b) => { const p = T.S[b], k = NK[p.n.i]; return `${artV(b)} (${PL[b][1]}) parle de ${PL[b][2].replace(/^le /, 'du ').replace(/^les /, 'des ').replace(/de du|de des/, 'de ')}.`.replace('parle de du', 'parle du').replace('parle de des', 'parle des') + `${T.H ? ` En maison ${p.m}, ${b === 'Moon' ? 'elle' : 'il'} agit sur ${MA[p.m - 1][1]}.` : ''} Son étoile, ${k[0]} (${k[1]}), apporte : ${k[3]}. ${dig(b, p.s)}`.trimEnd(); };
+const artV = b => b === 'Sun' ? 'Le Soleil' : b === 'Moon' ? 'La Lune' : nomV(b);
+const ESS = T => [['☀️', 'Soleil', SG[T.W.Sun.s], SG[T.S.Sun.s], 'ton identité'], ['🌙', 'Lune', SG[T.W.Moon.s], SG[T.S.Moon.s], 'tes émotions'], ...(T.H ? [['🌅', 'Ascendant', SG[sg(T.H.asc)], SG[T.l0], 'ton image et ton élan']] : [])];
+// argent, foyer, travail, amour : maison, maître, planètes
+function domaines(T) {
+  if (!T.H) return [];
+  return [['💰 Argent et biens', 2, 'Tu gagnes et tu gères'], ['🤝 Crédits et argent partagé', 8, 'Tu abordes l’argent commun'], ['🏡 Foyer et immobilier', 4, 'Tu construis ton chez-toi'], ['💼 Carrière', 10, 'Tu prends ta place au travail'], [age(T) < 18 ? '🤝 Liens et accords' : '💞 Couple et contrats', 7, 'Tu t’engages avec les autres'], ['✈️ Voyages et études', 9, 'Tu explores le monde']].map(([t, h, d]) => {
+    const w = SG[sg(T.H.H[h - 1])], r = w[3], iw = CORPS.filter(b => T.W[b].m === h), sv = (T.l0 + h - 1) % 12, rv = MAIT(sv), iv = V9.filter(b => T.S[b].m === h), et = l => l.length > 1 ? l.slice(0, -1).join(', ') + ' et ' + l.at(-1) : l[0];
+    return { t, w: `${d} ${w[6]}. Cette maison est en ${w[0]} ; ${LE(r)[0].toLowerCase() === 'l' ? LE(r).replace(/^L/, 'l') : LE(r)}, son maître, est en maison ${T.W[r].m} : le sujet se relie à ${MA[T.W[r].m - 1][1]}.${iw.length ? ` ${et(iw.map(nom))} s’y ${iw.length > 1 ? 'trouvent et colorent' : 'trouve et colore'} ce domaine.` : ''}`, v: `Maison ${h} en ${SG[sv][0]}, gouvernée par ${nomV(rv)}, placé en maison ${T.S[rv].m} (${MA[T.S[rv].m - 1][0]}).${iv.length ? ` Présence de ${et(iv.map(nomV))}.` : ''} ${dig(rv, T.S[rv].s)}`.trimEnd() };
+  });
+}
+const txA = a => `${LE(a.a)} et ${LE(a.b).replace(/^L/, 'l')} ${AST[a.n]}.`;
+const ELT = { Feu: 'élan, chaleur, envie d’agir', Terre: 'sens pratique, patience, goût du concret', Air: 'idées, parole, lien aux autres', Eau: 'sensibilité, intuition, mémoire' };
+const dt = (ms, o = { month: 'long', year: 'numeric' }) => new Date(ms).toLocaleDateString('fr-FR', o), per = f => f.n === 1 ? fdate(f.a) : f.a.slice(0, 7) === f.z.slice(0, 7) ? `du ${+f.a.slice(8)} au ${fdate(f.z)}` : `du ${fdate(f.a)} au ${fdate(f.z)}`, perA = f => per(f) + ' ' + f.z.slice(0, 4);
+function txDa(T, b) { const own = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].filter(i => MAIT(i) === b).map(i => (i - T.l0 + 12) % 12 + 1).sort((a, c) => a - c); return `Thème : ${DA[b][1]}${T.H ? ` Dans ta carte, ${artV(b).replace(/^L/, 'l')} est en maison ${T.S[b].m} (${MA[T.S[b].m - 1][0]})${own.length ? ` et gouverne ${own.length > 1 ? 'les maisons ' + own.join(' et ') : 'la maison ' + own[0]} (${own.map(h => MA[h - 1][0]).join(' ; ')})` : ''}.` : ''}`; }

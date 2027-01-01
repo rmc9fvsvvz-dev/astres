@@ -1,0 +1,5 @@
+// Réseau d'abord : les nouveautés arrivent toutes seules. Sans réseau, la dernière version enregistrée s'ouvre.
+const C = 'astres-1', L = ["./", "app.js", "astronomy.js", "avenir.js", "cartes.js", "glyphes.js", "icone-180.png", "icone-192.png", "icone-512.png", "index.html", "jspdf.js", "kit.css", "kit.js", "lecture.js", "manifest.webmanifest", "moteur.js", "pdf.js", "polices.js", "textes.js", "villes.js"];
+self.addEventListener('install', e => e.waitUntil(caches.open(C).then(c => c.addAll(L)).then(() => self.skipWaiting())));
+self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('astres-') && x !== C).map(x => caches.delete(x)))).then(() => self.clients.claim())));
+self.addEventListener('fetch', e => { const u = new URL(e.request.url); if (e.request.method !== 'GET' || u.origin !== location.origin) return; e.respondWith(fetch(e.request.url, { cache: 'no-cache' }).then(r => { if (r.ok) { const k = r.clone(); caches.open(C).then(c => c.put(e.request, k)); } return r; }).catch(() => caches.match(e.request, { ignoreSearch: true }).then(r => r || caches.match('./')))); });
